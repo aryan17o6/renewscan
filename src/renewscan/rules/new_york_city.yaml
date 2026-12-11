@@ -1,0 +1,68 @@
+pack: new_york_city
+name: New York City Click-to-Cancel Rule
+version: 2026.12.0-draft
+audience: b2c
+source_note: >
+  Drafted from the DCWP Notice of Adoption (6 RCNY §§ 5-110 to 5-110.3, penalties at § 6-47),
+  effective 1 Oct 2026, read on 10-11 Dec 2026 from nyc.gov. Certain financial, franchise and
+  alarm businesses are exempt (§ 5-110.3). Not reviewed by a lawyer.
+verified_from_primary_source: true
+reviewed_by_lawyer: false
+rules:
+  - id: nyc.5-110.1b.disclosure
+    title: Material terms shown clearly before consent, near the consent request
+    requirement: >
+      Show material terms clearly and conspicuously before consent is requested and in visual proximity
+      to the request. Free trials or temporary prices need a clear explanation of the later price.
+    quote: "in a clear and conspicuous manner ... in visual proximity"
+    citation: 6 RCNY § 5-110.1(b)
+    source_url: https://www.nyc.gov/content/dam/nycgov/nyc-main/pdf/2026/Click-to-Cancel-Rule.pdf
+    effective: 2026-10-01
+    status: in_force
+    checks: [disclosure.renewal_statement, disclosure.recurring_price, disclosure.cancel_info, disclosure.trial_terms]
+
+  - id: nyc.5-110.1c.cancel
+    title: Simple cancellation, as easy as sign-up, same medium
+    requirement: >
+      Let consumers cancel at any time with a simple mechanism that is as easy to use as the one used to
+      consent, through the same medium; and through every medium used for consent (§ 5-110.1(d)).
+    quote: "as easy to use as the mechanism that the consumer used to provide consent"
+    citation: 6 RCNY § 5-110.1(c), (d)
+    source_url: https://www.nyc.gov/content/dam/nycgov/nyc-main/pdf/2026/Click-to-Cancel-Rule.pdf
+    effective: 2026-10-01
+    status: in_force
+    checks: [cancel.online_described, cancel.offline_only, cancel.link_visible]
+
+  - id: nyc.5-110.1e.no_obstruction
+    title: No obstruction, save offers limited
+    requirement: >
+      Do not obstruct or unreasonably delay cancellation; save offers may not impose unreasonable
+      conditions on cancelling.
+    quote: "hanging up on consumers who call to cancel"
+    citation: 6 RCNY § 5-110.1(e)
+    source_url: https://www.nyc.gov/content/dam/nycgov/nyc-main/pdf/2026/Click-to-Cancel-Rule.pdf
+    effective: 2026-10-01
+    status: in_force
+    checks: [cancel.offline_only, guided.cancel_flow]
+
+  - id: nyc.5-110.1g.annual_notice
+    title: Notice before renewal of yearly plans
+    requirement: >
+      For an initial term of one year or longer, send notice 15-45 days before the cancellation deadline,
+      with cancellation instructions.
+    quote: "at least fifteen days before, but not more than forty-five days before"
+    citation: 6 RCNY § 5-110.1(g)
+    source_url: https://www.nyc.gov/content/dam/nycgov/nyc-main/pdf/2026/Click-to-Cancel-Rule.pdf
+    effective: 2026-10-01
+    status: in_force
+    checks: [terms.renewal_reminder]
+
+  - id: nyc.5-110.1h.material_change
+    title: Notice before material changes, including price increases
+    requirement: Notice at least 5 business days and no more than 30 days before a material change.
+    quote: "at least five business days"
+    citation: 6 RCNY § 5-110.1(h)
+    source_url: https://www.nyc.gov/content/dam/nycgov/nyc-main/pdf/2026/Click-to-Cancel-Rule.pdf
+    effective: 2026-10-01
+    status: in_force
+    checks: [terms.change_notice]

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "renewscan"
+version = "0.1.0"
+description = "Compare a subscription website's public sign-up and cancellation pages with the text of US automatic-renewal rules you select (California, New York, NYC, Louisiana, federal ROSCA). Possible gaps with evidence. Not legal advice."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aryan Ojha", email = "aryan@truvad.com" }]
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6"]
+keywords = ["auto-renewal", "subscription", "click-to-cancel", "rosca", "california", "new-york", "compliance", "scanner", "dark-patterns"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business",
+  "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.40"]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+renewscan = "renewscan.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aryan17o6/renewscan"
+Issues = "https://github.com/aryan17o6/renewscan/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/renewscan"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E731"]

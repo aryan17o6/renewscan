@@ -1,0 +1,43 @@
+pack: louisiana
+name: Louisiana Click-to-Cancel Act
+version: 2026.12.0-draft
+audience: b2c
+source_note: >
+  Drafted from Act 830 of 2026 (HB 750) and the codified text on legis.la.gov (R.S. 51:3321 et seq.;
+  the bill text numbered it R.S. 51:3301-3305), read on 11 Dec 2026. Effective 1 Jan 2027.
+  Only partly read; subsection numbers below must be re-checked. Not reviewed by a lawyer.
+verified_from_primary_source: partial
+reviewed_by_lawyer: false
+rules:
+  - id: la.3323.disclosure
+    title: Auto-renewal terms shown clearly before consent, near the consent request
+    requirement: >
+      Present the automatic renewal offer terms (cancellation policy, recurring charges, renewal term
+      length, any minimum purchase obligation) clearly and conspicuously, in visual proximity to the
+      request for consent.
+    quote: "clearly and conspicuously displays the automatic renewal offer terms"
+    citation: La. R.S. 51:3322-3323 (Act 830 of 2026)
+    source_url: https://legis.la.gov/legis/Law.aspx?d=1487755
+    effective: 2027-01-01
+    status: in_force
+    checks: [disclosure.renewal_statement, disclosure.recurring_price, disclosure.cancel_info, disclosure.trial_terms]
+
+  - id: la.3323.consent
+    title: Affirmative consent before charging
+    requirement: Do not charge without first obtaining the consumer's affirmative consent to the terms.
+    quote: "without first obtaining the consumer's affirmative consent"
+    citation: La. R.S. 51:3323
+    source_url: https://legis.la.gov/legis/Law.aspx?d=1487755
+    effective: 2027-01-01
+    status: in_force
+    checks: [consent.separate, consent.preticked]
+
+  - id: la.3323.cancel
+    title: Easy cancellation mechanism
+    requirement: Provide an easy-to-use mechanism to cancel and stop recurring charges.
+    quote: "One or more methods for the consumer to cancel"
+    citation: La. R.S. 51:3323
+    source_url: https://legis.la.gov/legis/Law.aspx?d=1487755
+    effective: 2027-01-01
+    status: in_force
+    checks: [cancel.online_described, cancel.offline_only, cancel.link_visible]

@@ -1,0 +1,77 @@
+pack: new_york_state
+name: New York State automatic renewal law
+version: 2026.12.0-draft
+audience: b2c
+source_note: >
+  Drafted from N.Y. General Business Law § 527-a as published on nysenate.gov (revision dated
+  2025-11-07), read on 10-11 Dec 2026. Quotes are short excerpts. Not reviewed by a lawyer.
+verified_from_primary_source: true
+reviewed_by_lawyer: false
+rules:
+  - id: ny.527a.1a.disclosure
+    title: Material terms shown clearly before consent, near the consent request
+    requirement: >
+      Present the automatic renewal terms clearly and conspicuously before consent or billing
+      information is requested, in visual proximity to that request.
+    quote: "before consent to the offer or billing information has been requested and in visual proximity"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(a)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [disclosure.renewal_statement, disclosure.recurring_price, disclosure.cancel_info, disclosure.trial_terms]
+
+  - id: ny.527a.1b.consent
+    title: Affirmative consent before charging
+    requirement: Do not charge for the initial term without first obtaining the consumer's affirmative consent.
+    quote: "without first obtaining the consumer's affirmative consent to the agreement"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(b)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [consent.separate, consent.preticked]
+
+  - id: ny.527a.1d.cancel_same_medium
+    title: Cancellation as easy as sign-up, through the same medium
+    requirement: >
+      Offer a simple cancellation mechanism, at any time, that is as easy to use as the way the consumer
+      consented and available through the same medium.
+    quote: "as easy to use as the mechanism that the consumer used to provide consent"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(d), (1)(d-1)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [cancel.online_described, cancel.offline_only, cancel.link_visible]
+
+  - id: ny.527a.1e.no_obstruction
+    title: No obstruction of cancellation
+    requirement: >
+      Do not impose unreasonable conditions on, obstruct or unreasonably delay cancellation. Save offers
+      are allowed.
+    quote: "impose unreasonable or unlawful conditions upon, refuse to acknowledge, obstruct or unreasonably delay cancellation"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(e)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [cancel.offline_only, guided.cancel_flow]
+
+  - id: ny.527a.1f.renewal_notice
+    title: Notice before renewal of plans of one year or longer
+    requirement: >
+      For an initial paid term of one year or longer, notify the consumer 15-45 days before the
+      cancellation deadline.
+    quote: "at least fifteen days before, but not more than forty-five days before, the cancellation deadline"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(f)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [terms.renewal_reminder]
+
+  - id: ny.527a.1g.material_change
+    title: Notice before material changes
+    requirement: Give clear notice of any material change to the terms 5 business days to 30 days before it takes effect.
+    quote: "at least five business days prior, but no more than thirty days prior, to the date of the change"
+    citation: N.Y. Gen. Bus. Law § 527-a(1)(g)
+    source_url: https://www.nysenate.gov/legislation/laws/GBS/527-A
+    effective: null        # in force; the text read is the revision dated 2025-11-07 (amendment dates to verify)
+    status: in_force
+    checks: [terms.change_notice]

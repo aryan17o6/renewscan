@@ -1,0 +1,54 @@
+pack: federal
+name: US federal (ROSCA) and pending FTC rulemaking
+version: 2026.12.0-draft
+audience: any          # ROSCA is not limited to consumer contracts the way most state laws are
+source_note: >
+  ROSCA, 15 U.S.C. § 8403, summarised from the US Code. The FTC's 2024 Negative Option ("Click-to-
+  Cancel") Rule was vacated by the Eighth Circuit on 8 July 2025; the FTC published an advance notice
+  of proposed rulemaking in early 2026, so a new federal rule is pending. Not reviewed by a lawyer.
+verified_from_primary_source: partial
+reviewed_by_lawyer: false
+rules:
+  - id: us.rosca.8403.1.disclosure
+    title: All material terms disclosed before billing information is collected
+    requirement: >
+      Clearly and conspicuously disclose all material terms of the transaction before obtaining the
+      consumer's billing information.
+    quote: "clearly and conspicuously discloses all material terms of the transaction before obtaining the consumer's billing information"
+    citation: 15 U.S.C. § 8403(1)
+    source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title15-section8403
+    effective: 2010-12-29
+    status: in_force
+    checks: [disclosure.renewal_statement, disclosure.recurring_price, disclosure.trial_terms]
+
+  - id: us.rosca.8403.2.consent
+    title: Express informed consent before charging
+    requirement: Obtain the consumer's express informed consent before charging.
+    quote: "express informed consent"
+    citation: 15 U.S.C. § 8403(2)
+    source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title15-section8403
+    effective: 2010-12-29
+    status: in_force
+    checks: [consent.separate, consent.preticked]
+
+  - id: us.rosca.8403.3.stop
+    title: Simple mechanism to stop recurring charges
+    requirement: Provide simple mechanisms for a consumer to stop recurring charges.
+    quote: "simple mechanisms for a consumer to stop recurring charges"
+    citation: 15 U.S.C. § 8403(3)
+    source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title15-section8403
+    effective: 2010-12-29
+    status: in_force
+    checks: [cancel.online_described, cancel.offline_only, cancel.link_visible]
+
+  - id: us.ftc.negative_option.pending
+    title: FTC Negative Option Rule (pending rulemaking)
+    requirement: >
+      The 2024 rule was vacated in July 2025; the FTC restarted rulemaking in 2026. Nothing to check yet;
+      watch for a proposed rule.
+    quote: ""
+    citation: 16 C.F.R. Part 425 (rulemaking pending)
+    source_url: https://www.ftc.gov/legal-library/browse/federal-register-notices
+    effective: null
+    status: pending
+    checks: []

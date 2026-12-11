@@ -1,0 +1,84 @@
+pack: california
+name: California Automatic Renewal Law
+version: 2026.12.0-draft
+audience: b2c          # the ARL covers offers to consumers in California
+source_note: >
+  Drafted from Cal. Bus. & Prof. Code §§ 17601-17602 as amended by AB 2863 (Stats. 2024, ch. 515),
+  read on 10-11 Dec 2026 via a mirror that verifies against leginfo.legislature.ca.gov.
+  Quotes are short excerpts. Not reviewed by a lawyer.
+verified_from_primary_source: partial
+reviewed_by_lawyer: false
+rules:
+  - id: ca.17602.a1.disclosure
+    title: Auto-renewal terms shown clearly before consent, near the consent request
+    requirement: >
+      Before the subscription is fulfilled, present the automatic renewal offer terms clearly and
+      conspicuously and in visual proximity to the request for consent. The terms include that the
+      subscription continues until cancelled, the cancellation policy, the recurring charges, the
+      renewal term length, and any minimum purchase obligation (§ 17601(a)(2)).
+    quote: "in a clear and conspicuous manner ... in visual proximity"
+    citation: Cal. Bus. & Prof. Code § 17602(a)(1); § 17601(a)(2)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [disclosure.renewal_statement, disclosure.recurring_price, disclosure.cancel_info]
+
+  - id: ca.17602.a1.trial
+    title: Price after a free trial explained
+    requirement: >
+      If the offer includes a free gift or trial, include a clear and conspicuous explanation of the
+      price that will be charged after the trial ends.
+    quote: "a clear and conspicuous explanation of the price that will be charged after the trial ends"
+    citation: Cal. Bus. & Prof. Code § 17602(a)(1)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [disclosure.trial_terms]
+
+  - id: ca.17602.a4.consent
+    title: Express affirmative consent to the auto-renewal terms
+    requirement: >
+      Obtain the consumer's express affirmative consent to the automatic renewal terms, and do not
+      charge without affirmative consent. Nothing in the offer may undermine that consent (§ 17602(a)(5)).
+    quote: "express affirmative consent"
+    citation: Cal. Bus. & Prof. Code § 17602(a)(2), (a)(4), (a)(5)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [consent.separate, consent.preticked]
+
+  - id: ca.17602.d1.online_cancel
+    title: Online sign-ups can cancel online
+    requirement: >
+      A consumer who accepted the offer online must be able to cancel online, for example through a
+      prominently located direct link or button.
+    quote: "A prominently located direct link or button"
+    citation: Cal. Bus. & Prof. Code § 17602(d)(1)(A)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [cancel.online_described, cancel.offline_only, cancel.link_visible]
+
+  - id: ca.17602.e2.click_to_cancel
+    title: "\"Click to cancel\" shown alongside any save offer"
+    requirement: >
+      If a save or retention offer is shown when the consumer cancels online, a link or button such as
+      "click to cancel" must be shown at the same time.
+    quote: "click to cancel"
+    citation: Cal. Bus. & Prof. Code § 17602(e)(2)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [guided.cancel_flow]
+
+  - id: ca.17602.h.annual_reminder
+    title: Annual reminder for yearly plans
+    requirement: >
+      For agreements that renew annually, send an annual reminder disclosing the product, the amount and
+      frequency of charges, and how to cancel.
+    quote: "annual reminder"
+    citation: Cal. Bus. & Prof. Code § 17602(h)
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602
+    effective: 2025-07-01
+    status: in_force
+    checks: [terms.renewal_reminder]

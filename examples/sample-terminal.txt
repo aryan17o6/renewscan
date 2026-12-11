@@ -1,0 +1,65 @@
+renewscan · https://glowbox.example/ · static scan · as of 2026-12-11
+Checked against: California Automatic Renewal Law, New York State automatic renewal law, New York City Click-to-Cancel Rule (selected by you)
+Possible gaps: 4 high · 1 medium · 2 low   (offers found: 1, pages read: 3)
+
+✖ HIGH   Possible gap: No statement that the subscription renews automatically, near the button
+         Near 1 of 1 subscribe/trial button(s), the page does not say that the subscription renews automatically or continues until cancelled. Similar wording appears in the terms or help pages, but not next to the button.
+         Rule: Cal. Bus. & Prof. Code § 17602(a)(1); § 17601(a)(2) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(a) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(b) (New York City Click-to-Cancel Rule)
+         Suggested change: Add one line directly under the button, for example: “Renews automatically at $X/month until you cancel.”
+         ↳ “Try it free today” on https://glowbox.example/: Your first beauty box FREE Discover 5 full-size products. Try it free today No thanks, I don't like saving money Terms & Conditions Help
+         Coverage: checked · confidence: medium
+✖ HIGH   Possible gap: Recurring price and billing frequency not shown near the button
+         Near 1 of 1 subscribe/trial button(s), the page does not say the recurring price together with how often it is charged. Similar wording appears in the terms or help pages, but not next to the button.
+         Rule: Cal. Bus. & Prof. Code § 17602(a)(1); § 17601(a)(2) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(a) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(b) (New York City Click-to-Cancel Rule)
+         Suggested change: Show the amount and the period next to the button, for example “$12.99 per month, billed monthly”.
+         ↳ “Try it free today” on https://glowbox.example/: Your first beauty box FREE Discover 5 full-size products. Try it free today No thanks, I don't like saving money Terms & Conditions Help
+         Coverage: checked · confidence: medium
+✖ HIGH   Possible gap: Price after the free trial not shown near the trial button
+         Near 1 of 1 subscribe/trial button(s), the page does not say what will be charged when the free trial ends. Similar wording appears in the terms or help pages, but not next to the button.
+         Rule: Cal. Bus. & Prof. Code § 17602(a)(1) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(a) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(b) (New York City Click-to-Cancel Rule)
+         Suggested change: State the trial length and the price that follows, for example “Free for 7 days, then $9.99/month.”
+         ↳ “Try it free today” on https://glowbox.example/: Your first beauty box FREE Discover 5 full-size products. Try it free today No thanks, I don't like saving money Terms & Conditions Help
+         Coverage: checked · confidence: medium
+✖ HIGH   Possible gap: Cancellation seems to need a call, email, letter or visit
+         The public pages describe cancelling only through an offline or support channel, and no online way to cancel was found.
+         Rule: Cal. Bus. & Prof. Code § 17602(d)(1)(A) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(d), (1)(d-1) (New York State automatic renewal law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(e) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(c), (d) (New York City Click-to-Cancel Rule)
+         Suggested change: Offer cancellation online, as easy as signing up, for example a “Cancel subscription” button in account settings, and describe it on the help page.
+         ↳ To cancel, call
+         Coverage: partly visible · confidence: medium
+▲ MEDIUM Possible gap: Cancellation policy not mentioned near the button
+         Near 1 of 1 subscribe/trial button(s), the page does not say how or when the subscription can be cancelled.
+         Rule: Cal. Bus. & Prof. Code § 17602(a)(1); § 17601(a)(2) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(a) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(b) (New York City Click-to-Cancel Rule)
+         Suggested change: Add a short cancellation line near the button, for example “Cancel anytime online in Account > Subscription.”
+         ↳ “Try it free today” on https://glowbox.example/: Your first beauty box FREE Discover 5 full-size products. Try it free today No thanks, I don't like saving money Terms & Conditions Help
+         Coverage: checked · confidence: medium
+• LOW    Possible gap: No cancel or manage-subscription link visible without logging in
+         No link such as “Cancel subscription” or “Manage subscription” appears on the public pages. Many sites show it only after login, which is fine if it is easy to find there.
+         Rule: Cal. Bus. & Prof. Code § 17602(d)(1)(A) (California Automatic Renewal Law)
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(d), (1)(d-1) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(c), (d) (New York City Click-to-Cancel Rule)
+         Suggested change: Add a footer or help link to the cancellation page.
+         Coverage: partly visible · confidence: low
+• LOW    Possible gap: No mention of notice before price or term changes
+         The terms do not say customers will be told in advance about price increases or material changes.
+         Rule: N.Y. Gen. Bus. Law § 527-a(1)(g) (New York State automatic renewal law)
+         Rule: 6 RCNY § 5-110.1(h) (New York City Click-to-Cancel Rule)
+         Suggested change: Add a clause committing to advance notice of price or material term changes, with the timing you follow.
+         ↳ https://glowbox.example/terms.html
+         Coverage: partly visible · confidence: low
+
+i NOTE   Sign-up or checkout form not reachable without an account. renewscan stops before payment and never creates accounts, so it could not see whether a separate consent to the renewal terms is collected. Use the Guided Check.
+i NOTE   Logged-in cancellation flow not checked: run the Guided Check. Some rules concern the cancel flow itself (steps, save offers, a “click to cancel” option, confirmation). renewscan does not log in. Use the checklist in the report to record what a customer sees.
+i NOTE   Decline option worded to shame the customer. Decline links such as “No thanks, I don't want to save” are often reviewed as dark patterns.
+
+Not legal advice. It is not legal advice, does not create a lawyer-client relationship, and does not determine whether any law applies to a business or whether a business complies with it. Findings are possible gaps to review. Rule packs are drafts based on primary sources and have not been reviewed by a lawyer.

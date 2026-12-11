@@ -92,7 +92,7 @@ def test_subdomains_of_opted_out_domain_are_skipped():
 def test_audit_log_records_every_request(site_url, tmp_path):
     log = safety.AuditLog(tmp_path / "a.jsonl")
     _scan(site_url("goodapp"), audit=log)
-    events = [json.loads(x) for x in (tmp_path / "a.jsonl").read_text().splitlines()]
+    events = [json.loads(x) for x in (tmp_path / "a.jsonl").read_text(encoding="utf-8").splitlines()]
     kinds = [e["event"] for e in events]
     assert kinds[0] == "scan_start" and kinds[-1] == "scan_end"
     assert kinds.count("request") >= 3
@@ -115,7 +115,7 @@ def test_monitor_refuses_unauthorised_and_diffs(site_url, tmp_path):
     authorization_date: 2026-12-01
   - url: {site_url('trialtrap')}
     jurisdictions: ca
-""")
+""", encoding="utf-8")
     state = tmp_path / "state"
     first = monitor.run(cfg, state, fetcher=Fetcher(delay=0), as_of=TODAY)
     assert first[0].status == "scanned" and first[0].new == [] and first[0].still_open >= 3
@@ -123,10 +123,10 @@ def test_monitor_refuses_unauthorised_and_diffs(site_url, tmp_path):
 
     # pretend last time there was one fewer gap and one gap that has since been fixed
     last = next(state.glob("*/last.json"))
-    data = json.loads(last.read_text())
+    data = json.loads(last.read_text(encoding="utf-8"))
     data["findings"] = [f for f in data["findings"] if f["check"] != "cancel.offline_only"]
     data["findings"].append({"check": "consent.preticked", "title": "Pre-ticked box", "severity": "high"})
-    last.write_text(json.dumps(data))
+    last.write_text(json.dumps(data), encoding="utf-8")
     second = monitor.run(cfg, state, fetcher=Fetcher(delay=0), as_of=TODAY)
     assert [g["check"] for g in second[0].new] == ["cancel.offline_only"]
     assert [g["check"] for g in second[0].resolved] == ["consent.preticked"]

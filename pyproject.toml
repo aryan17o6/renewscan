@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "renewscan"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compare a subscription website's public sign-up and cancellation pages with the text of US automatic-renewal rules you select (California, New York, NYC, Louisiana, federal ROSCA). Possible gaps with evidence. Not legal advice."
 readme = "README.md"
 license = "MIT"

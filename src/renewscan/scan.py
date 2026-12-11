@@ -6,7 +6,7 @@ import datetime as dt
 import re
 from urllib.parse import urlsplit
 
-from . import checks, rules
+from . import checks, rules, safety
 from .detect import offers as find_offers
 from .dom import links, parse, title
 from .fetch import Fetcher, absolute, normalize_target, same_site
@@ -21,7 +21,6 @@ KINDS = [
                           r"free[-_ ]?trial|\btrial\b|\bjoin\b|subscribe|onboard|enrol", re.I)),
     ("pricing", re.compile(r"pricing|prices|plans?\b|membership|subscription|premium|\bpro\b|offer|compare", re.I)),
 ]
-MAX_PAGES = 15
 
 
 def classify(url: str, text: str = "") -> str:
@@ -35,20 +34,20 @@ def classify(url: str, text: str = "") -> str:
 
 
 def scan(target: str, *, jurisdictions: str | list[str] | None = None, audience: str = "b2c",
-         as_of: dt.date | None = None, max_pages: int = MAX_PAGES, browser: bool = False,
-         fetcher: Fetcher | None = None) -> ScanResult:
+         as_of: dt.date | None = None, max_pages: int | None = None, browser: bool = False,
+         fetcher: Fetcher | None = None, policy: safety.Policy | None = None,
+         audit: safety.AuditLog | None = None) -> ScanResult:
+    """Scan one site. ``policy`` defaults to the cautious public mode (see :mod:`renewscan.safety`)."""
     as_of = as_of or dt.date.today()
+    policy = policy or safety.public_policy()
+    audit = audit or safety.AuditLog()
     packs = rules.select(jurisdictions)
-    fetcher = fetcher or Fetcher()
-    if browser:
-        from .browser import BrowserFetcher
-
-        fetcher = BrowserFetcher(fetcher)
     url = normalize_target(target)
     result = ScanResult(target=target, url=url, scanned_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                         as_of=as_of.isoformat(), audience=audience,
                         selected_by_user=jurisdictions not in (None, "all", ["all"]),
-                        mode="browser" if browser else "static")
+                        mode="browser" if browser else "static", scan_mode=policy.mode,
+                        authorized_by=policy.authorized_by)
 
     usable = []
     for p in packs:
@@ -61,27 +60,64 @@ def scan(target: str, *, jurisdictions: str | list[str] | None = None, audience:
                              "upcoming": sorted({r.effective.isoformat() for r in p.rules if r.state(as_of) == "upcoming"})}
                             for p in usable]
 
+    if safety.is_opted_out(target):
+        result.stopped = "this domain is on your opt-out list; nothing was fetched"
+        audit.write(event="skipped", target=target, reason=result.stopped, mode=policy.mode)
+        return result
+
+    base_fetcher = fetcher or Fetcher(delay=policy.delay)
+    if browser:
+        from .browser import BrowserFetcher
+
+        base_fetcher = BrowserFetcher(base_fetcher)
+    guarded = safety.AuditedFetcher(base_fetcher, audit, policy, target)
+    limit = min(max_pages or policy.max_pages, policy.max_pages)
+    audit.write(event="scan_start", target=target, mode=policy.mode, authorized_by=policy.authorized_by,
+                max_pages=limit, jurisdictions=[p.id for p in usable])
     try:
-        return _scan_site(result, url, fetcher, usable, as_of, max_pages)
+        return _scan_site(result, url, guarded, usable, as_of, limit, policy)
     finally:
-        if browser:
-            fetcher.close()
+        audit.write(event="scan_end", target=target, requests=guarded.requests, stopped=result.stopped)
+        guarded.close()
 
 
-def _scan_site(result: ScanResult, url: str, fetcher, usable, as_of: dt.date, max_pages: int) -> ScanResult:
+def _scan_site(result: ScanResult, url: str, fetcher, usable, as_of: dt.date, max_pages: int,
+               policy: safety.Policy) -> ScanResult:
     home = fetcher.get(url)
     if not home.ok:
-        result.errors.append(f"Could not load {url}: {home.error or 'HTTP ' + str(home.status)}")
+        result.stopped = fetcher.stopped
+        result.errors.append(f"Could not load {url}: {fetcher.stopped or home.error or 'HTTP ' + str(home.status)}")
         return result
     base = home.final_url or url
     site = checks.Site(url=base)
     home_dom = parse(home.html)
     site.pages[base] = home_dom
     site.kinds[base] = "home"
-
     queue = _candidates(home_dom, base)
     visited = {base.rstrip("/")}
-    while queue and len(site.pages) < max_pages:
+
+    # Preflight: read the site's own terms before anything else and respect a ban on automated access.
+    terms_links = [(u, t) for u, t in queue if classify(u, t) == "terms"]
+    pre = {"robots_txt": "obeyed", "terms_checked": None, "terms_restrict_automation": False, "evidence": []}
+    if terms_links:
+        tu, tt = terms_links[0]
+        visited.add(tu.rstrip("/"))
+        tp = fetcher.get(tu)
+        if tp.ok:
+            tdom = parse(tp.html)
+            site.pages[tu] = tdom
+            site.kinds[tu] = "terms"
+            pre["terms_checked"] = tu
+            pre["evidence"] = [safety.redact(x) for x in safety.terms_restrictions(tdom.text())]
+            pre["terms_restrict_automation"] = bool(pre["evidence"])
+    result.preflight = pre
+    if pre["terms_restrict_automation"] and policy.stop_if_terms_restrict:
+        result.stopped = ("the site's terms appear to restrict automated access, so renewscan stopped after reading "
+                          "the home page and the terms. Ask the owner for authorization and re-run with --authorized-by.")
+        result.pages = dict(site.kinds)
+        return result
+
+    while queue and len(site.pages) < max_pages and not fetcher.stopped:
         u, text = queue.pop(0)
         if u.rstrip("/") in visited:
             continue
@@ -96,6 +132,8 @@ def _scan_site(result: ScanResult, url: str, fetcher, usable, as_of: dt.date, ma
             for cu, ct in _candidates(dom, base):
                 if cu.rstrip("/") not in visited and classify(cu, ct) == "signup":
                     queue.insert(0, (cu, ct))
+    if fetcher.stopped:
+        result.stopped = fetcher.stopped
 
     for u, dom in site.pages.items():
         site.offers += find_offers(dom, u)
@@ -109,6 +147,10 @@ def _scan_site(result: ScanResult, url: str, fetcher, usable, as_of: dt.date, ma
     found += checks.check_terms(site)
     found.append(checks.guided_note())
     found += checks.check_signals(site)
+    for f in found:  # reports never carry personal data
+        f.evidence = [safety.redact(e) for e in f.evidence]
+    for o in result.offers:
+        o.context = safety.redact(o.context)
     result.findings = _attach_rules(found, usable, as_of)
     return result
 

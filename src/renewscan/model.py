@@ -84,6 +84,10 @@ class ScanResult:
     skipped: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     mode: str = "static"
+    scan_mode: str = "public"          # public | authorized
+    authorized_by: str | None = None
+    preflight: dict = field(default_factory=dict)
+    stopped: str | None = None         # why the scan stopped early, if it did
 
     def gaps(self) -> list[Finding]:
         return sorted((f for f in self.findings if f.severity in (Severity.HIGH, Severity.MEDIUM, Severity.LOW)),
@@ -105,6 +109,8 @@ class ScanResult:
         return {
             "tool": "renewscan", "notice": NOTICE, "target": self.target, "url": self.url,
             "scanned_at": self.scanned_at, "as_of": self.as_of, "mode": self.mode,
+            "scan_mode": self.scan_mode, "authorized_by": self.authorized_by, "preflight": self.preflight,
+            "stopped": self.stopped,
             "checked_against": self.jurisdictions, "jurisdictions_selected_by_user": self.selected_by_user,
             "audience": self.audience, "pages": self.pages, "counts": self.counts(),
             "offers": [asdict(o) for o in self.offers], "skipped": self.skipped, "errors": self.errors,

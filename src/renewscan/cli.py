@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import __version__, rules
+from . import __version__, monitor, rules, safety
 from .fetch import Fetcher
 from .model import NOTICE
 from .report import html_report, markdown, terminal
@@ -21,6 +21,9 @@ EPILOG = """examples:
   renewscan scan example.com -j ca --html report.html --by "Your Name"
   renewscan scan example.com -j la --as-of 2027-01-01        # see rules that start later
   renewscan batch sites.csv -j ca,nyc -o reports/
+  renewscan scan mysite.com -j ca --authorized-by "Jane Doe <jane@mysite.com>"
+  renewscan monitor monitor.yaml                             # only sites whose owners authorised it
+  renewscan optout add example.com                           # never scan this domain again
   renewscan rules                                            # list rule packs
 
 renewscan reads public pages only: no logins, no purchases, no payment fields, no CAPTCHAs.
@@ -36,16 +39,29 @@ def _common(p: argparse.ArgumentParser) -> None:
                    help="who the subscription is sold to; b2b skips consumer-only packs (default b2c)")
     g.add_argument("--as-of", type=dt.date.fromisoformat, default=None, metavar="YYYY-MM-DD",
                    help="evaluate rules as of this date (default today)")
+    m = p.add_argument_group("permission (see 'Safety' in the README)")
+    m.add_argument("--authorized-by", metavar="WHO",
+                   help="the site owner authorised this scan (name and email); without it renewscan runs in "
+                        "cautious public mode and stops if the site's terms restrict automated access")
     s = p.add_argument_group("scan options")
     s.add_argument("--browser", action="store_true", help="render pages in headless Chromium (needs Playwright)")
-    s.add_argument("--max-pages", type=int, default=15)
+    s.add_argument("--max-pages", type=int, default=None, help="cap pages read (public mode max 8, authorized 15)")
     s.add_argument("--timeout", type=float, default=15)
-    s.add_argument("--delay", type=float, default=0.5)
+    s.add_argument("--delay", type=float, default=None, help="seconds between requests (public mode minimum 2)")
+    s.add_argument("--audit-log", metavar="FILE", help="audit log path (default ~/.renewscan/audit.jsonl)")
+    s.add_argument("--no-audit", action="store_true", help="do not write the audit log")
+
+
+def _policy(a: argparse.Namespace) -> safety.Policy:
+    return safety.authorized_policy(a.authorized_by) if a.authorized_by else safety.public_policy()
 
 
 def _run(target: str, a: argparse.Namespace):
+    policy = _policy(a)
+    delay = max(a.delay if a.delay is not None else policy.delay, 2.0 if policy.mode == "public" else 0.0)
     return scan(target, jurisdictions=a.jurisdictions, audience=a.audience, as_of=a.as_of, max_pages=a.max_pages,
-                browser=a.browser, fetcher=Fetcher(timeout=a.timeout, delay=a.delay))
+                browser=a.browser, fetcher=Fetcher(timeout=a.timeout, delay=delay), policy=policy,
+                audit=safety.AuditLog(a.audit_log, enabled=not a.no_audit))
 
 
 def cmd_scan(a: argparse.Namespace) -> int:
@@ -59,7 +75,7 @@ def cmd_scan(a: argparse.Namespace) -> int:
     if a.html:
         Path(a.html).write_text(html_report(r, a.by or "", a.contact or ""), "utf-8")
         print(f"wrote {a.html}", file=sys.stderr)
-    return 0 if r.pages else 2
+    return 0 if r.findings or r.stopped else 2
 
 
 def cmd_batch(a: argparse.Namespace) -> int:
@@ -79,12 +95,15 @@ def cmd_batch(a: argparse.Namespace) -> int:
     for i, (t, row) in enumerate(targets, 1):
         print(f"[{i}/{len(targets)}] {t} ...", file=sys.stderr, flush=True)
         r = _run(t, a)
+        status = ("skipped: opt-out list" if r.stopped and "opt-out" in r.stopped else
+                  "stopped: " + r.stopped if r.stopped and not r.findings else
+                  "error" if not r.findings else "scanned")
         slug = re.sub(r"[^a-z0-9.-]+", "_", t.lower().split("//")[-1].strip("/"))[:80] or "site"
         (out / f"{slug}.json").write_text(json.dumps(r.to_dict(), indent=2, ensure_ascii=False), "utf-8")
         (out / f"{slug}.html").write_text(html_report(r, a.by or "", a.contact or ""), "utf-8")
         c = r.counts()
         top = r.gaps()[0].title if r.gaps() else ""
-        summary.append({"company": row.get("company", ""), "target": t, "high": c["high"], "medium": c["medium"],
+        summary.append({"company": row.get("company", ""), "target": t, "status": status, "high": c["high"], "medium": c["medium"],
                         "low": c["low"], "offers_found": len(r.offers), "top_possible_gap": top,
                         "error": "; ".join(r.errors)})
     with open(out / "summary.csv", "w", newline="", encoding="utf-8") as fh:
@@ -93,6 +112,24 @@ def cmd_batch(a: argparse.Namespace) -> int:
         w.writerows(summary)
     print(f"wrote {len(summary)} report(s) and summary.csv to {out}/", file=sys.stderr)
     return 0
+
+
+def cmd_optout(a: argparse.Namespace) -> int:
+    if a.action == "add":
+        print(f"added {safety.add_optout(a.domain)} to {safety.optout_file()}; it will never be scanned")
+    elif a.action == "remove":
+        print("removed" if safety.remove_optout(a.domain) else "not on the list")
+    else:
+        for d in sorted(safety.optouts()):
+            print(d)
+    return 0
+
+
+def cmd_monitor(a: argparse.Namespace) -> int:
+    changes = monitor.run(a.config, a.state_dir, fetcher=Fetcher(timeout=a.timeout, delay=a.delay or 0.5),
+                          audit=safety.AuditLog(a.audit_log, enabled=not a.no_audit))
+    print(monitor.summary(changes), end="")
+    return 1 if any(c.new_high for c in changes) else 0
 
 
 def cmd_rules(a: argparse.Namespace) -> int:
@@ -131,6 +168,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by")
     p.add_argument("--contact")
     p.set_defaults(func=cmd_batch)
+    p = sub.add_parser("monitor", help="re-scan sites whose owners authorised monitoring; report changes")
+    p.add_argument("config", help="YAML file: sites with url, jurisdictions, authorized_by, authorization_date")
+    p.add_argument("--state-dir", default=".renewscan-monitor")
+    p.add_argument("--timeout", type=float, default=15)
+    p.add_argument("--delay", type=float, default=None)
+    p.add_argument("--audit-log")
+    p.add_argument("--no-audit", action="store_true")
+    p.set_defaults(func=cmd_monitor)
+    p = sub.add_parser("optout", help="manage domains that must never be scanned")
+    p.add_argument("action", choices=["add", "remove", "list"])
+    p.add_argument("domain", nargs="?", default="")
+    p.set_defaults(func=cmd_optout)
     p = sub.add_parser("rules", help="list rule packs and their status")
     p.add_argument("--as-of", type=dt.date.fromisoformat, default=None)
     p.set_defaults(func=cmd_rules)

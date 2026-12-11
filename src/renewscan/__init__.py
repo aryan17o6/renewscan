@@ -3,7 +3,7 @@
 Not legal advice; findings are possible gaps to review.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .model import Finding, ScanResult, Severity  # noqa: E402
 from .scan import scan  # noqa: E402

@@ -86,6 +86,8 @@ renewscan scan example.com -j la --as-of 2027-01-01      # rules that start late
 renewscan scan example.com --browser                     # render JavaScript sites (pip install "renewscan[browser]")
 renewscan batch sites.csv -j ca,ny,nyc -o reports/       # one report per site + summary.csv
 renewscan rules                                          # list rule packs and dates
+renewscan optout add example.com                         # never scan this domain again
+renewscan monitor monitor.yaml                           # re-scan sites whose owners authorised it
 ```
 
 ```python
@@ -95,13 +97,55 @@ for f in r.gaps():
     print(f.severity.value, f.title, [x.citation for x in f.rules])
 ```
 
+## Safety: permission first
+
+renewscan is built to cause as little friction as possible for the sites it reads.
+
+| | **Public mode** (default) | **Authorized mode** (`--authorized-by "Name <email>"`) |
+|---|---|---|
+| Use for | a quick look at a site you have no agreement with | your own site, or a site whose owner asked for the check |
+| Pages read | at most 8 | at most 15 |
+| Wait between requests | at least 2 seconds | 0.5 seconds |
+| `robots.txt` | obeyed | obeyed |
+| Site's terms forbid bots, scraping or automated access | **stops** after the home page and the terms, and says why | noted in the report; the owner has agreed |
+| Site refuses (401/403) or asks to slow down (429/503) | stops at once, never retries | stops at once, never retries |
+| Report header | "public mode (no authorization)" | "authorized by …" |
+
+Always on, in both modes:
+
+* **Preflight.** Before reading anything else, renewscan reads the site's terms and looks for wording that forbids robots, crawlers, scrapers or automated access. The result is printed at the top of every report.
+* **Opt-out list.** `renewscan optout add example.com` writes the domain to `~/.renewscan/optout.txt`. Opted-out domains and their subdomains are never fetched, in `scan`, `batch` or `monitor`. If a site owner asks you to stop, add them and keep the list.
+* **Audit log.** Every request (URL, time, HTTP status, mode, who authorised it) goes to `~/.renewscan/audit.jsonl`, so you can show exactly what was read and why. Change the path with `--audit-log` or turn it off with `--no-audit`.
+* **No personal data in reports.** Email addresses and phone numbers in quoted page text are replaced with `[email]` and `[phone]`. Pages are not stored; only short quotes used as evidence.
+
+### Monitoring needs authorization
+
+Re-visiting a site on a schedule is only done for sites whose owner agreed. Each entry needs `authorized_by` and `authorization_date`; entries without them are refused, not scanned.
+
+```yaml
+# monitor.yaml
+sites:
+  - url: example.com
+    jurisdictions: ca,nyc
+    audience: b2c
+    authorized_by: "Jane Doe, Example Inc <jane@example.com>"
+    authorization_date: 2026-12-11
+    authorization_note: "Order #12, monthly check"
+```
+
+```console
+renewscan monitor monitor.yaml --state-dir .renewscan-monitor
+```
+
+The first run saves a baseline. Later runs list **new** and **resolved** possible gaps for each site and save a dated JSON copy. The command exits with code 1 when a new high possible gap appears, so a cron job or scheduled CI workflow can alert you. Keep each owner's authorization (email or signed order) on file.
+
 ## What it will not do
 
 * Log in, create accounts, buy anything, enter payment details or solve CAPTCHAs. It stops before payment.
 * Decide which laws apply to a business, or say that a business complies or does not comply.
 * Replace a lawyer. It points to rule text so a person can review it.
 
-It is polite: it respects `robots.txt`, identifies itself, waits between requests and reads at most 15 pages.
+It identifies itself in every request (`renewscan/<version> (+https://github.com/aryan17o6/renewscan)`) and follows the rules in *Safety* above.
 
 ## Limits
 

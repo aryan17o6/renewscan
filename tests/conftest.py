@@ -23,3 +23,9 @@ def site_url():
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):  # noqa: D401
         pass
+
+
+@pytest.fixture(autouse=True)
+def _isolated_home(tmp_path, monkeypatch):
+    """Keep the audit log and opt-out list inside the test's temp folder."""
+    monkeypatch.setenv("RENEWSCAN_HOME", str(tmp_path / "home"))

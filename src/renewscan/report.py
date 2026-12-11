@@ -33,12 +33,33 @@ def _when(f: Finding) -> str:
     return ""
 
 
+def _mode(r: ScanResult) -> str:
+    return f"authorized by {r.authorized_by}" if r.scan_mode == "authorized" else "public mode (no authorization)"
+
+
+def _preflight(r: ScanResult) -> str:
+    p = r.preflight or {}
+    if not p:
+        return "robots.txt obeyed"
+    if p.get("terms_restrict_automation"):
+        t = "terms restrict automated access"
+    elif p.get("terms_checked"):
+        t = "terms checked, no restriction on automated access found"
+    else:
+        t = "no terms page found to check"
+    return f"robots.txt obeyed; {t}"
+
+
 def terminal(r: ScanResult) -> str:
+    head = [f"renewscan · {r.url} · {r.mode} scan · {_mode(r)} · as of {r.as_of}",
+            f"Preflight: {_preflight(r)}"]
+    if r.stopped and not r.findings:
+        ev = (r.preflight or {}).get("evidence") or []
+        return "\n".join(head + ["", f"Stopped: {r.stopped}"] + [f"  ↳ “{e}”" for e in ev[:2]]) + "\n"
     if r.errors and not r.pages:
-        return f"renewscan · {r.target}\n\n  {r.errors[0]}\n"
+        return "\n".join(head + ["", f"  {r.errors[0]}"]) + "\n"
     c = r.counts()
-    lines = [f"renewscan · {r.url} · {r.mode} scan · as of {r.as_of}",
-             f"Checked against: {_checked_against(r)}",
+    lines = head + [f"Checked against: {_checked_against(r)}",
              f"Possible gaps: {c['high']} high · {c['medium']} medium · {c['low']} low   "
              f"(offers found: {len(r.offers)}, pages read: {len(r.pages)})", ""]
     for f in r.gaps():
@@ -61,6 +82,8 @@ def terminal(r: ScanResult) -> str:
         lines += ["", _c("Found as expected: ", "ok") + "; ".join(f.title for f in r.oks())]
     for s in r.skipped:
         lines.append(f"Skipped: {s}")
+    if r.stopped:
+        lines.append(f"Stopped early: {r.stopped}")
     lines += ["", "Not legal advice. " + NOTICE.split(". ", 1)[1]]
     return "\n".join(lines) + "\n"
 
@@ -68,7 +91,7 @@ def terminal(r: ScanResult) -> str:
 def markdown(r: ScanResult) -> str:
     c = r.counts()
     out = [f"# Auto-renewal disclosure check: {r.url}", "",
-           f"*Scanned {r.scanned_at} ({r.mode}), rules as of {r.as_of}.*  ",
+           f"*Scanned {r.scanned_at} ({r.mode}, {_mode(r)}), rules as of {r.as_of}. Preflight: {_preflight(r)}.*  ",
            f"**Checked against:** {_checked_against(r)}  ",
            f"**Possible gaps:** {c['high']} high · {c['medium']} medium · {c['low']} low", "",
            f"> {NOTICE}", ""]
@@ -141,7 +164,7 @@ ul.plain{{font-size:14px;line-height:1.6;padding-left:18px}} footer{{margin-top:
 @media print{{body{{background:#fff}} main{{padding:0}}}}
 </style></head><body><main>
 <h1>Auto-renewal disclosure check</h1>
-<div class="site">{e(r.url)} · scanned {e(r.scanned_at.replace('T', ' '))} · rules as of {e(r.as_of)} · {e(r.mode)} scan</div>
+<div class="site">{e(r.url)} · scanned {e(r.scanned_at.replace('T', ' '))} · rules as of {e(r.as_of)} · {e(r.mode)} scan · {e(_mode(r))}<br>Preflight: {e(_preflight(r))}{(' · stopped early: ' + e(r.stopped)) if r.stopped else ''}</div>
 <div class="notice"><b>Not legal advice.</b> {e(NOTICE)}</div>
 <p><b>Checked against:</b> {e(_checked_against(r))}</p>
 <div class="pills"><span class="ph">{c['high']} high</span><span class="pm">{c['medium']} medium</span><span class="pl">{c['low']} low</span></div>
